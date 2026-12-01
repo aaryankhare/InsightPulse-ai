@@ -15,6 +15,7 @@ from src.file_ingest import (
     MAX_DOCUMENT_BYTES,
     MAX_MEDIA_BYTES,
     extract_text_from_document,
+    prepare_media_chunks_for_whisper,
 )
 from src.llm_pipeline import extract_insights, parse_insight_json, transcribe_audio
 from src.notion_sync import build_notion_payload, insight_to_markdown
@@ -187,11 +188,74 @@ def test_upload_size_limits_and_invalid_formats():
     with pytest.raises(ValueError, match="Legacy .doc"):
         extract_text_from_document(b"dummy", "old_notes.doc")
 
-    with pytest.raises(ValueError, match="exceeds the 25 MB limit"):
+    with pytest.raises(ValueError, match="exceeds the 200 MB limit"):
         transcribe_audio(b"0" * (MAX_MEDIA_BYTES + 1), "call.mp4", "groq", "fake_key")
 
     with pytest.raises(ValueError, match="Unsupported media type"):
-        transcribe_audio(b"1234", "video.avi", "groq", "fake_key")
+        transcribe_audio(b"1234", "video.flv", "groq", "fake_key")
+
+
+def _make_wav_bytes(seconds: int = 3, sample_rate: int = 16000) -> bytes:
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(b"\x00\x00" * sample_rate * seconds)
+    return buf.getvalue()
+
+
+def test_ffmpeg_compresses_and_splits_oversized_media(monkeypatch):
+    wav_bytes = _make_wav_bytes(seconds=3)
+
+    # Force FFmpeg compression + multi-chunk splitting with a tiny threshold
+    chunks = prepare_media_chunks_for_whisper(
+        wav_bytes,
+        "long_interview.wav",
+        max_chunk_bytes=8000,
+        chunk_seconds=1,
+    )
+    assert len(chunks) >= 2
+    assert all(name.endswith(".mp3") and len(data) > 0 for name, data in chunks)
+
+    # Also verify transcribe_audio stitches multi-chunk Whisper replies in order
+    class _FakeResp:
+        def __init__(self, idx: int) -> None:
+            self.idx = idx
+
+        def raise_for_status(self) -> None:
+            pass
+
+        def json(self) -> dict:
+            return {"text": f"Chunk {self.idx} transcript."}
+
+    call_count = {"n": 0}
+    progress_events: list[tuple[int, int]] = []
+
+    def _fake_post(*args, **kwargs):
+        call_count["n"] += 1
+        return _FakeResp(call_count["n"])
+
+    import src.llm_pipeline as lp
+
+    monkeypatch.setattr(
+        lp,
+        "prepare_media_chunks_for_whisper",
+        lambda b, fn: [("p1.mp3", b"1"), ("p2.mp3", b"2")],
+    )
+    monkeypatch.setattr(lp.requests, "post", _fake_post)
+
+    merged = transcribe_audio(
+        wav_bytes,
+        "long_interview.mp4",
+        "groq",
+        "fake_key",
+        progress_callback=lambda idx, total: progress_events.append((idx, total)),
+    )
+    assert merged == "Chunk 1 transcript.\n\nChunk 2 transcript."
+    assert progress_events == [(1, 2), (2, 2)]
 
 
 def test_rag_indexes_custom_uploaded_transcripts():

@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
 import time
-from typing import Any
+from typing import Any, Callable
 
 import requests
 
-from src.file_ingest import MAX_MEDIA_BYTES, MEDIA_EXTENSIONS, validate_upload_size
+from src.file_ingest import prepare_media_chunks_for_whisper
 from src.prompts import build_extraction_prompt
 from src.schemas import FeatureRequest, PainPoint, TranscriptInsight
 
@@ -66,15 +65,14 @@ def transcribe_audio(
     filename: str,
     provider: str,
     api_key: str,
+    progress_callback: Callable[[int, int], None] | None = None,
 ) -> str:
-    """Transcribe audio/video (.mp3/.wav/.m4a/.mp4/.webm) up to 25 MB via Groq or OpenAI Whisper."""
-    validate_upload_size(audio_bytes, filename, MAX_MEDIA_BYTES)
-    ext = Path(filename).suffix.lower().lstrip(".")
-    if ext not in MEDIA_EXTENSIONS:
-        raise ValueError(
-            f"Unsupported media type '.{ext}'. Allowed: {', '.join(MEDIA_EXTENSIONS)}."
-        )
+    """
+    Transcribe audio or video up to 200 MB via Groq or OpenAI Whisper.
 
+    Files larger than 24 MB (or formats like .mov/.mkv/.avi) are automatically
+    compressed to mono MP3 and split into Whisper-safe (<25 MB) chunks via FFmpeg.
+    """
     if not api_key:
         raise ValueError("An API key for Groq or OpenAI is required to transcribe audio or video.")
 
@@ -87,15 +85,25 @@ def transcribe_audio(
     else:
         raise ValueError("Audio transcription is supported with Groq or OpenAI providers.")
 
-    resp = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {api_key}"},
-        files={"file": (filename, audio_bytes)},
-        data={"model": model},
-        timeout=60,
-    )
-    resp.raise_for_status()
-    return resp.json()["text"]
+    chunks = prepare_media_chunks_for_whisper(audio_bytes, filename)
+    parts: list[str] = []
+    total = len(chunks)
+    for idx, (chunk_name, chunk_bytes) in enumerate(chunks, start=1):
+        if progress_callback:
+            progress_callback(idx, total)
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {api_key}"},
+            files={"file": (chunk_name, chunk_bytes)},
+            data={"model": model},
+            timeout=120,
+        )
+        resp.raise_for_status()
+        text = resp.json().get("text", "").strip()
+        if text:
+            parts.append(text)
+
+    return "\n\n".join(parts)
 
 
 def _call_openai_compatible(

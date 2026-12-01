@@ -10,7 +10,7 @@ InsightPulse AI is a Python + Streamlit app built for product teams (with EdTech
 
 - **Summarize Interviews Automatically:** Extracts user pain points, severity levels (`P0` / `P1` / `P2`), feature requests, and recommended actions from raw interview notes.
 - **Upload Documents (up to 20 MB):** Upload `.pdf`, `.docx` (Word), `.txt`, or `.md` files and extract their text automatically so you can review or add notes before analyzing.
-- **Audio & Video to Text (up to 25 MB):** Upload audio (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`) or video (`.mp4`, `.webm`, `.mpeg`) recordings and transcribe them using Whisper (via Groq or OpenAI, matching the 25 MB industry-standard Whisper API limit).
+- **Audio & Video to Text (up to 200 MB):** Upload audio (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`) or video (`.mp4`, `.mov`, `.mkv`, `.avi`, `.webm`, `.mpeg`) recordings. Files over 25 MB (or video containers like `.mov`/`.mkv`) are automatically compressed to speech-only MP3 and split into `<25 MB` chunks via FFmpeg before transcribing with Whisper (Groq or OpenAI).
 - **No Fake Quotes:** Checks every extracted quote against the original transcript word-for-word so the AI doesn't make things up.
 - **Ask Questions Across All Interviews (Live RAG):** Search across the built-in samples **plus** any PDF, Word doc, pasted note, or audio/video transcript you analyzed in the session, with source citations (`[INT-005]`, `[DOC-...]`).
 - **Themes & Priority Matrix:** Batch-analyze all loaded interviews to see top problem areas ranked by severity (`P0=3`, `P1=2`, `P2=1`), filterable issue backlog, and one-click **Weekly PM Digest (Markdown)** or **CSV** export.
@@ -40,7 +40,7 @@ insightpulse-ai/
 ├── src/
 │   ├── schemas.py              # Data models & category/severity cleanup
 │   ├── prompts.py              # Prompt templates (v1, v2, v3)
-│   ├── file_ingest.py          # PDF, DOCX, TXT extraction & 20 MB / 25 MB upload limits
+│   ├── file_ingest.py          # PDF/DOCX/TXT extraction, FFmpeg compression/chunking & upload limits
 │   ├── llm_pipeline.py         # Demo mode, Groq/Gemini/OpenAI calls, Whisper & JSON repair
 │   ├── rag_engine.py           # Cross-interview search & Q&A with citations
 │   ├── analytics.py            # Severity-weighted PM priority matrix & weekly digest export

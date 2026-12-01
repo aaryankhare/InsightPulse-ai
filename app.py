@@ -19,6 +19,8 @@ from src.file_ingest import (
     MAX_MEDIA_BYTES,
     MAX_MEDIA_MB,
     MEDIA_EXTENSIONS,
+    WHISPER_NATIVE_EXTENSIONS,
+    WHISPER_SAFE_BYTES,
     extract_text_from_document,
     format_size_mb,
     validate_upload_size,
@@ -216,8 +218,8 @@ with tab1:
                 active_id = _make_custom_id("DOC", Path(fname).stem, transcript_text)
         else:
             st.caption(
-                f"Supported audio/video: `.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`, `.mp4`, `.webm`, `.mpeg` · "
-                f"**Max size: {MAX_MEDIA_MB} MB** (Whisper API industry standard)"
+                f"Supported audio/video: `.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`, `.mp4`, `.mov`, `.mkv`, `.avi`, `.webm`, `.mpeg` · "
+                f"**Max size: {MAX_MEDIA_MB} MB** (files >24 MB or `.mov`/`.mkv`/`.avi` are auto-compressed & split into <25 MB chunks via FFmpeg)"
             )
             media_file = st.file_uploader(
                 "Upload audio or video recording",
@@ -228,19 +230,34 @@ with tab1:
                 try:
                     validate_upload_size(media_bytes, media_file.name, MAX_MEDIA_BYTES)
                     st.caption(f"Ready: `{media_file.name}` ({format_size_mb(len(media_bytes))} / {MAX_MEDIA_MB} MB limit)")
+                    media_ext = Path(media_file.name).suffix.lower().lstrip(".")
+                    if len(media_bytes) > WHISPER_SAFE_BYTES or media_ext not in WHISPER_NATIVE_EXTENSIONS:
+                        st.info(
+                            "Large or video container detected — FFmpeg will automatically extract speech audio and split it into <25 MB chunks for Whisper."
+                        )
                     st.session_state["media_name"] = media_file.name
                     if provider not in ("groq", "openai") or not api_key:
                         st.warning(
                             "Select **Groq** or **OpenAI** with an API key in the sidebar to transcribe audio/video via Whisper."
                         )
                     elif st.button("Transcribe Audio / Video with Whisper"):
-                        with st.spinner("Transcribing recording..."):
+                        status_box = st.empty()
+                        with st.spinner("Preparing audio & transcribing via Whisper..."):
                             try:
+                                def _on_chunk(idx: int, total: int) -> None:
+                                    status_box.caption(f"Transcribing chunk {idx} of {total}...")
+
                                 transcript_text = transcribe_audio(
-                                    media_bytes, media_file.name, provider, api_key
+                                    media_bytes,
+                                    media_file.name,
+                                    provider,
+                                    api_key,
+                                    progress_callback=_on_chunk,
                                 )
+                                status_box.empty()
                                 st.session_state["transcribed_text"] = transcript_text
                             except Exception as exc:
+                                status_box.empty()
                                 st.error(f"Transcription error: {exc}")
                 except ValueError as exc:
                     st.error(str(exc))
