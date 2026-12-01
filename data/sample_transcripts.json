@@ -1,0 +1,74 @@
+[
+  {
+    "id": "INT-001",
+    "title": "Working Professional Falling Behind on Live DSA Pacing",
+    "persona": "Backend Engineer (3 YOE) — Academy Track",
+    "date": "2026-11-12",
+    "transcript": "Interviewer: Thanks for joining, Rohan. How has week 4 been going?\nRohan: Honestly, the teaching quality in live classes is great, especially the dynamic programming intuition. My main issue is weekday pacing. I finish office work at 8 PM and when I miss a live class, the 2.5-hour recording feels overwhelming to catch up on. Last week I fell three classes behind and seriously thought about pausing the subscription. Also, when I get stuck on an assignment test case at 11 PM, waiting until the next afternoon for a TA reply kills my momentum. Even a hint-only AI nudge before showing the solution would save me two hours.",
+    "ground_truth": {
+      "categories": ["Curriculum & Pacing", "Doubt Support"],
+      "expected_p0_count": 1,
+      "min_pain_points": 2
+    }
+  },
+  {
+    "id": "INT-002",
+    "title": "Career Switcher Confused About Mock Interviews & Resume Readiness",
+    "persona": "QA Analyst (2 YOE) — DSML Track",
+    "date": "2026-11-14",
+    "transcript": "Interviewer: What feels hardest right now as you enter module 3?\nSneha: I understand SQL and Python basics now, so the curriculum itself makes sense. What stresses me out is placement readiness. I don't know if my projects are good enough for product companies or if I'm just building toy notebooks. I booked a 1:1 mock interview, but the earliest slot was nine days away, and I got zero automated feedback on my resume before booking. If the portal could scan my resume against target DSML job descriptions first and give me realistic practice questions while I wait for a mentor, that would reduce so much anxiety.",
+    "ground_truth": {
+      "categories": ["Placement & Career", "Doubt Support"],
+      "expected_p0_count": 0,
+      "min_pain_points": 2
+    }
+  },
+  {
+    "id": "INT-003",
+    "title": "Final-Year Student Struggling With Onboarding & Mobile Dashboard",
+    "persona": "B.Tech CSE Student (3rd Year) — Interview Prep",
+    "date": "2026-11-16",
+    "transcript": "Interviewer: Walk me through your first week on the platform.\nKabir: Signing up was smooth, though I picked the wrong skill track during onboarding because the diagnostic test didn't explain the difference between Foundation and Intermediate tracks. Once inside, I check my streak and upcoming deadlines on my phone during my college commute, and the assignment submission table cuts off horizontally on mobile Chrome. I missed a deadline because the notification email went to Promotions and there was no WhatsApp reminder.",
+    "ground_truth": {
+      "categories": ["Onboarding", "UI/UX"],
+      "expected_p0_count": 0,
+      "min_pain_points": 2
+    }
+  },
+  {
+    "id": "INT-004",
+    "title": "SDE-1 Learner Blocked by Non-Specific Code Judge Errors",
+    "persona": "Software Developer (1.5 YOE) — System Design & DSA",
+    "date": "2026-11-18",
+    "transcript": "Interviewer: Where did you spend the most time getting unstuck this week?\nAnanya: On the coding workspace! My solution passed all sample cases, then failed hidden test case 14 with just 'Wrong Answer' and no clue whether it was an integer overflow, an empty-array edge case, or a timeout. I spent 90 minutes guessing blindly. Then I raised a help ticket and the TA just pasted the full reference solution instead of helping me debug my own code, which ruined the learning for me.",
+    "ground_truth": {
+      "categories": ["UI/UX", "Doubt Support"],
+      "expected_p0_count": 0,
+      "min_pain_points": 2
+    }
+  },
+  {
+    "id": "INT-005",
+    "title": "EMI & Refund Anxiety During High-Ticket Enrollment",
+    "persona": "Non-Tech Operations Lead (4 YOE) — Data Analytics",
+    "date": "2026-11-19",
+    "transcript": "Interviewer: What almost stopped you from enrolling?\nVikram: The counselors were helpful, but the pricing breakdown on the checkout page felt confusing. The No-Cost EMI terms and the exact 14-day refund cutoff weren't shown clearly until I received the loan agreement PDF after paying the booking amount. I almost canceled on day 2 because I thought there was a hidden processing fee. Showing a simple monthly EMI calculator and exact refund eligibility dates right on the payment page would build way more trust.",
+    "ground_truth": {
+      "categories": ["Pricing"],
+      "expected_p0_count": 1,
+      "min_pain_points": 1
+    }
+  },
+  {
+    "id": "INT-006",
+    "title": "Mentor Feedback Loop & Low Engagement in Weekend Hackathons",
+    "persona": "Frontend Engineer (2.5 YOE) — Full-Stack Track",
+    "date": "2026-11-21",
+    "transcript": "Interviewer: How useful were the peer code reviews and weekend build sprints?\nMeera: Honestly, I love the live system design debates, they're the highlight of the program. My only gripe is that after submitting our weekend project, we wait ten days for a generic two-line rubric score. Because feedback arrives two modules later, nobody iterates on their project. Even an automated code-quality and edge-case checklist within 5 minutes of pushing to GitHub would keep people engaged.",
+    "ground_truth": {
+      "categories": ["Curriculum & Pacing"],
+      "expected_p0_count": 0,
+      "min_pain_points": 1
+    }
+  }
+]

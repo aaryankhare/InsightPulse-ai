@@ -9,11 +9,13 @@ InsightPulse AI is a Python + Streamlit app built for product teams (with EdTech
 ## ✨ What It Does
 
 - **Summarize Interviews Automatically:** Extracts user pain points, severity levels (`P0` / `P1` / `P2`), feature requests, and recommended actions from raw interview notes.
-- **Audio to Text:** Upload `.mp3`, `.wav`, `.m4a`, or `.webm` call recordings and transcribe them using Whisper (via Groq or OpenAI).
+- **Upload Documents (up to 20 MB):** Upload `.pdf`, `.docx` (Word), `.txt`, or `.md` files and extract their text automatically so you can review or add notes before analyzing.
+- **Audio & Video to Text (up to 25 MB):** Upload audio (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`) or video (`.mp4`, `.webm`, `.mpeg`) recordings and transcribe them using Whisper (via Groq or OpenAI, matching the 25 MB industry-standard Whisper API limit).
 - **No Fake Quotes:** Checks every extracted quote against the original transcript word-for-word so the AI doesn't make things up.
-- **Ask Questions Across All Interviews:** Search all saved interviews in plain English and get answers backed by matching excerpts and interview IDs (e.g. `[INT-005]`).
+- **Ask Questions Across All Interviews (Live RAG):** Search across the built-in samples **plus** any PDF, Word doc, pasted note, or audio/video transcript you analyzed in the session, with source citations (`[INT-005]`, `[DOC-...]`).
+- **Themes & Priority Matrix:** Batch-analyze all loaded interviews to see top problem areas ranked by severity (`P0=3`, `P1=2`, `P2=1`), filterable issue backlog, and one-click **Weekly PM Digest (Markdown)** or **CSV** export.
 - **Compare Prompt Versions:** Test and compare three prompt versions (`v1`, `v2`, `v3`) side-by-side with charts for accuracy, quote grounding, and speed.
-- **Easy Export:** Download results as **Markdown** or **JSON**, or push them straight to a **Notion** database.
+- **Easy Export:** Download results as **Markdown**, **JSON**, or **CSV**, or push them straight to a **Notion** database.
 - **Try Without an API Key:** Starts in **Demo Mode** with 6 built-in sample interviews so anyone can test every feature right away.
 
 ---
@@ -32,14 +34,16 @@ InsightPulse AI is a Python + Streamlit app built for product teams (with EdTech
 
 ```text
 insightpulse-ai/
-├── app.py                      # Main Streamlit app (4 tabs: Analyze, Q&A, Evals, Mini-PRD)
+├── app.py                      # Main Streamlit app (5 tabs: Analyze, RAG Q&A, Priority Matrix, Evals, Mini-PRD)
 ├── data/
 │   └── sample_transcripts.json # 6 sample EdTech learner interviews
 ├── src/
 │   ├── schemas.py              # Data models & category/severity cleanup
 │   ├── prompts.py              # Prompt templates (v1, v2, v3)
+│   ├── file_ingest.py          # PDF, DOCX, TXT extraction & 20 MB / 25 MB upload limits
 │   ├── llm_pipeline.py         # Demo mode, Groq/Gemini/OpenAI calls, Whisper & JSON repair
 │   ├── rag_engine.py           # Cross-interview search & Q&A with citations
+│   ├── analytics.py            # Severity-weighted PM priority matrix & weekly digest export
 │   ├── notion_sync.py          # Markdown export & Notion page builder
 │   └── evals.py                # Prompt benchmark & exact-quote checker
 ├── tests/
